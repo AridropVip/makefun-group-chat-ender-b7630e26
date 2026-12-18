@@ -1,20 +1,31 @@
-"""Deterministic make.fun entry: writes one fixed line to /output/entry.txt.
+"""Entry: one reply that ends a heated group chat."""
 
-No dependencies, network, randomness, or secrets. For local testing only,
-falls back to ./output/entry.txt beside this file when /output is absent.
-"""
+import os
 
-from pathlib import Path
+REPLY = (
+    "Ruling from the chair: we are all wrong, dinner is at seven, "
+    "and whoever replies next hosts and pays."
+)
 
-TEXT = 'Screenshot saved for Grandma. Whoever types next hosts, cooks, and explains this argument to her in person.'
+
+def validate(line: str) -> str:
+    """Enforce the form: one message of at most 25 words."""
+    if "\n" in line.strip():
+        raise ValueError("group-chat reply must be a single line")
+    if len(line.split()) > 25:
+        raise ValueError("group-chat reply must fit in 25 words")
+    if len(line) > 280:
+        raise ValueError("group-chat reply must fit in 280 characters")
+    if "hosts" not in line.lower():
+        raise ValueError("reply should threaten the next replier with hosting")
+    return line
 
 
 def main() -> None:
-    output_dir = Path("/output")
-    if not output_dir.is_dir():
-        output_dir = Path(__file__).resolve().parent / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(TEXT, encoding="utf-8")
+    line = validate(REPLY)
+    os.makedirs("/output", exist_ok=True)
+    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
 
 
 if __name__ == "__main__":
